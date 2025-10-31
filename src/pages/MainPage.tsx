@@ -14,7 +14,24 @@ const MainPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const itemsToShow = 4; // Количество видимых товаров
+  const [itemsToShow, setItemsToShow] = useState(4); // Количество видимых товаров
+
+  // Адаптивное количество товаров в зависимости от ширины экрана
+  useEffect(() => {
+    const updateItemsToShow = () => {
+      if (window.innerWidth < 640) {
+        setItemsToShow(1); // Мобильные: 1 товар
+      } else if (window.innerWidth < 1024) {
+        setItemsToShow(2); // Планшеты: 2 товара
+      } else {
+        setItemsToShow(4); // Десктопы: 4 товара
+      }
+    };
+
+    updateItemsToShow();
+    window.addEventListener('resize', updateItemsToShow);
+    return () => window.removeEventListener('resize', updateItemsToShow);
+  }, []);
   
   // Загрузка товаров из базы данных
   useEffect(() => {
@@ -161,9 +178,9 @@ const MainPage: React.FC = () => {
             </div>
           </div>
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
               {/* Показываем скелетоны во время загрузки */}
-              {Array.from({ length: 4 }).map((_, index) => (
+              {Array.from({ length: itemsToShow }).map((_, index) => (
                 <div key={index} className="bg-card-light dark:bg-card-dark rounded-lg p-4 shadow animate-pulse flex flex-col h-full">
                   <div className="h-40 bg-gray-200 dark:bg-gray-700 rounded-md mb-4"></div>
                   <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2 min-h-[2.5rem]"></div>
@@ -174,7 +191,7 @@ const MainPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="overflow-hidden -mx-3">
+            <div className="overflow-hidden -mx-2 sm:-mx-3">
               <div 
                 className="flex items-stretch"
                 style={{
@@ -185,7 +202,7 @@ const MainPage: React.FC = () => {
                 {extendedProducts.map((product, index) => (
                   <div 
                     key={`${product.id}-${index}`}
-                    className="flex-shrink-0 px-3"
+                    className="flex-shrink-0 px-2 sm:px-3"
                     style={{ width: `${100 / itemsToShow}%` }}
                   >
                     <ProductCard
@@ -207,25 +224,25 @@ const MainPage: React.FC = () => {
 
         {/* M-Bank Advertisement */}
         <section className="mb-12">
-          <div className="bg-yellow-400 rounded-lg p-8 flex items-center">
-            <div className="w-1/2 text-black">
+          <div className="bg-yellow-400 rounded-lg p-4 sm:p-6 md:p-8 flex flex-col md:flex-row items-center gap-4">
+            <div className="w-full md:w-1/2 text-black text-center md:text-left">
               <img
                 alt="M-Bank logo"
-                className="h-8 mb-4"
+                className="h-6 sm:h-8 mb-3 sm:mb-4 mx-auto md:mx-0"
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVzF9W58apx7IK83Sa43LOXkBd7frw5n9uM1Jnkv6JHuRifM2IbQJ8kRbSTHCPBwtqh7e_o0p4GVml5oH9okuKHpvCMp3sRbLN40smo6bwJNyJpwRWBHJt8itEwFZO1cCa8Y8DCPYQWZaHmEdJEVRvIbwQmMXnMpS5WmLHNoEWAAjYqtHgAY2KhR9UzIohz9loxXOLWXK6uFa6Jta1ALq8BU2xXlvZ-J0f7vXHBTjGeNCBDdM1Z1B2FAVY5Xxm_T9kDMm17qTZXpI"
               />
-              <h2 className="text-4xl font-extrabold leading-tight">
+              <h2 className="text-xl sm:text-2xl md:text-4xl font-extrabold leading-tight">
                 ОТКРЫВАЙТЕ MPLUS <br />
                 В ПАРУ КЛИКОВ <br />
                 И ОПЛАЧИВАЙТЕ <br />
                 ПОКУПКИ ЧАСТЯМИ
               </h2>
-              <p className="mt-4 text-xs">Лис: HGXP-MPG14</p>
+              <p className="mt-3 sm:mt-4 text-xs">Лис: HGXP-MPG14</p>
             </div>
-            <div className="w-1/2 flex justify-center">
+            <div className="w-full md:w-1/2 flex justify-center">
               <img
                 alt="Smartphone with banking app screen"
-                className="h-80"
+                className="h-48 sm:h-60 md:h-80"
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbtOYcPaAzurbC3Lr7n1OXeQB34hsXMaqmV1YQuJrEVFjhAAhTclWpXBSTL2FyhzashrMUL3C3hggTu_irF0Q8b_ndVYynprXq6ssmsVqd32hY9wOvpGvD87tYcIChn6_LWlcJu0Lxb0JadWurOU5aFJAiv49Yg3yS2-U9zQcb0xI4inqHXzbdxBVTkk-WF3vJbOSgaWrOrm7XNM7oU7k24wj1NE2TWpIrNA0ynW63fFMHkRqa4bT5f8-yOPfjzp9q8YA_WBDrLZQ"
               />
             </div>
@@ -235,36 +252,36 @@ const MainPage: React.FC = () => {
         {/* Best Sellers Section */}
         <section className="mb-12">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold text-text-light dark:text-text-dark">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-text-light dark:text-text-dark">
               Хит продаж
             </h2>
-            <a className="text-primary hover:underline font-medium" href="#">
+            <a className="text-sm sm:text-base text-primary hover:underline font-medium" href="#">
               Смотреть все
             </a>
           </div>
-          <div className="grid mb-10 grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid mb-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
             {bestSellers.map((product) => (
               <div
                 key={product.id}
                 className="product-card bg-card-light dark:bg-card-dark rounded-xl shadow-md overflow-hidden"
               >
-                <div className="bg-gray-200 dark:bg-gray-700 h-64 flex items-center justify-center">
+                <div className="bg-gray-200 dark:bg-gray-700 h-48 sm:h-56 md:h-64 flex items-center justify-center">
                   <img
                     alt="placeholder"
                     className="h-full w-full object-cover"
                     src={product.image}
                   />
                 </div>
-                <div className="p-6 flex flex-col flex-grow">
-                  <h3 className="font-bold text-lg text-text-light dark:text-text-dark mb-1">
+                <div className="p-4 sm:p-5 md:p-6 flex flex-col flex-grow">
+                  <h3 className="font-bold text-base sm:text-lg text-text-light dark:text-text-dark mb-1">
                     {product.name}
                   </h3>
-                  <div className="flex items-center mb-3">
+                  <div className="flex items-center mb-2 sm:mb-3">
                     <div className="flex text-yellow-400">
                       {Array.from({ length: 5 }, (_, i) => (
                         <Star
                           key={i}
-                          className={`w-4 h-4 ${
+                          className={`w-3 h-3 sm:w-4 sm:h-4 ${
                             i < Math.floor(product.rating)
                               ? 'text-yellow-400 fill-current'
                               : 'text-gray-300 dark:text-gray-600'
@@ -276,17 +293,17 @@ const MainPage: React.FC = () => {
                       ({product.reviewsCount} отзывов)
                     </span>
                   </div>
-                  <p className="text-sm text-subtext-light dark:text-subtext-dark mb-2">
+                  <p className="text-xs sm:text-sm text-subtext-light dark:text-subtext-dark mb-2 line-clamp-2">
                     {product.description}
                   </p>
                   <div className="flex-grow"></div>
-                  <div className="flex justify-between items-center mt-4">
-                    <p className="font-extrabold text-2xl text-text-light dark:text-text-dark">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0 mt-3 sm:mt-4">
+                    <p className="font-extrabold text-xl sm:text-2xl text-text-light dark:text-text-dark">
                       {product.price}
-                      <span className="text-base font-medium"> сом</span>
+                      <span className="text-sm sm:text-base font-medium"> сом</span>
                     </p>
                     <button 
-                      className="bg-primary text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-indigo-700 transition-colors"
+                      className="w-full sm:w-auto bg-primary text-white rounded-lg px-4 sm:px-5 py-2 sm:py-2.5 font-semibold hover:bg-indigo-700 transition-colors text-sm sm:text-base"
                       onClick={() => addItem({
                         id: product.id,
                         name: product.name,
